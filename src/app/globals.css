@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbf6ee;
+  --foreground: #241c18;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-cursive: var(--font-cursive);
 }
 
 body {
-  background: var(--background);
+  background-color: #fbf6ee;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(185, 28, 28, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 85% 15%, rgba(22, 101, 52, 0.07) 0%, transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(201, 138, 44, 0.07) 0%, transparent 45%);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+.postcard-airmail-border {
+  background-image: repeating-linear-gradient(
+    135deg,
+    #a61c24 0px,
+    #a61c24 12px,
+    #fffdf8 12px,
+    #fffdf8 22px,
+    #1b4d37 22px,
+    #1b4d37 34px,
+    #fffdf8 34px,
+    #fffdf8 44px
+  );
+}
+
+@keyframes christmas-twinkle {
+  0%,
+  44%,
+  100% {
+    opacity: 1;
+    filter: brightness(1.25);
+    transform: scale(1.06);
+  }
+  50%,
+  94% {
+    opacity: 0.2;
+    filter: brightness(0.55);
+    transform: scale(0.92);
+  }
+}
+
+.christmas-bulb {
+  animation: christmas-twinkle 1.6s ease-in-out infinite;
+  will-change: opacity, transform, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-bulb {
+    animation: none;
+  }
 }
