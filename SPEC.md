@@ -12,7 +12,8 @@
 - **Language:** TypeScript (`^5`)
 - **UI & Styling:** React `19.3.1`, Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), `next/font/google` (`Playfair Display`, `Plus Jakarta Sans`, and `Dancing Script`)
 - **Linting:** ESLint `^10` with `eslint-config-next` (`16.5.1`)
-- **Runtime & Containerization:** Node.js 24 (`node:24-alpine`), multi-stage `Dockerfile` configured for port `8080` and host `0.0.0.0` (Google Cloud Run standard)
+- **AI SDK:** `@google/genai` (`^3.9.0`) (with Vertex AI API `aiplatform.googleapis.com` enabled on GCP project `gdp-event-qol7te`)
+- **Package Manager & Runtime:** `pnpm`, Node.js 24 (`node:24-alpine`), multi-stage `Dockerfile` configured for port `8080` and host `0.0.0.0` (Google Cloud Run standard)
 
 ---
 
@@ -58,7 +59,9 @@ day4/
 ├── Dockerfile                 # Multi-stage production build (deps -> builder -> runner on :8080)
 ├── SPEC.md                    # Project specification (this document)
 ├── next.config.ts             # Next.js config with output: "standalone"
-├── package.json               # Dependencies and npm scripts
+├── package.json               # Dependencies (including @google/genai) and scripts
+├── pnpm-lock.yaml             # Locked dependency graph for pnpm
+├── pnpm-workspace.yaml        # pnpm build-script allowlist (protobufjs: true)
 ├── tsconfig.json              # TypeScript configuration
 ├── public/                    # Static assets
 └── src/
@@ -82,27 +85,27 @@ day4/
 ## 5. How to Run Locally
 
 ### Prerequisites
-- Node.js 20+ (verified with Node `v24.22.2` and npm `11.19.1`)
+- Node.js 20+ (verified with Node `v24.22.2`) and `pnpm` (verified with `pnpm` `11.1.1`)
 
 ### Development Mode
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Production Standalone Mode
 ```bash
-npm run build
+pnpm build
 PORT=8080 HOSTNAME=0.0.0.0 node .next/standalone/server.js
 ```
 > Note: When running `.next/standalone/server.js` directly outside Docker, ensure `.next/static` and `public` are copied into `.next/standalone/.next/static` and `.next/standalone/public` if serving static assets directly from the standalone folder. The `Dockerfile` handles this automatically.
 
 ### Verification Commands
 ```bash
-npx tsc --noEmit
-npm run lint
-npm run build
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm build
 ```
 
 ---
@@ -149,6 +152,9 @@ gcloud run deploy la-correspondencia-de-santa \
    - Validation rules (non-empty `nombre`, `ciudad`, `carta`, and `MAX_CARTA_LENGTH = 500`) live in `src/lib/santa.ts` so constants and constraints stay consistent between frontend and backend.
 5. **High-Contrast Warm Palette & Google Fonts:**
    - Selected `Playfair Display` for headings, `Plus Jakarta Sans` for body/form legibility, and `Dancing Script` (`--font-cursive`) for Santa's handwritten postcard reply, paired with cream/pine/crimson colors for accessible contrast on mobile and desktop.
+6. **Migration to `pnpm` & `@google/genai` Preparation:**
+   - Switched package management from `npm` to `pnpm` (removing `package-lock.json`, adding `pnpm-lock.yaml` and `pnpm-workspace.yaml` with `allowBuilds: protobufjs: true`, and updating `Dockerfile` to use `corepack enable`, `pnpm install --frozen-lockfile`, and `pnpm build`).
+   - Added `@google/genai` (`^3.9.0`) to `dependencies` and enabled the Vertex AI API (`aiplatform.googleapis.com`) on GCP project `gdp-event-qol7te` in preparation for AI-generated Santa responses.
 
 ---
 
