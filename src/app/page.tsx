@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { SeparadorLucesNavidad } from "@/components/SeparadorLucesNavidad";
 import { SUGERENCIAS_RAPIDAS } from "@/lib/constants";
-import { MAX_CARTA_LENGTH, type CartaRecord } from "@/lib/santa";
+import { MAX_CARTA_LENGTH, type CartaRecord, type RespuestaSanta } from "@/lib/santa";
 
 type TabKey = "postal" | "recientes";
 
@@ -99,18 +99,28 @@ export default function HomePage() {
 
       const payload = (await response.json()) as {
         carta?: CartaRecord;
+        respuesta?: RespuestaSanta;
         error?: string;
       };
 
-      if (!response.ok || !payload.carta) {
+      if (!response.ok || (!payload.carta && !payload.respuesta)) {
         setError(payload.error ?? "Ocurrió un problema al enviar tu carta al Polo Norte.");
         return;
       }
 
-      setPostalActual(payload.carta);
+      const nuevaPostal: CartaRecord = payload.carta ?? {
+        id: crypto.randomUUID(),
+        nombre: nombreLimpio,
+        ciudad: ciudadLimpia,
+        carta: cartaLimpia,
+        respuesta: payload.respuesta!,
+        creadaEn: new Date().toISOString(),
+      };
+
+      setPostalActual(nuevaPostal);
       setCartasRecientes((previas) => [
-        payload.carta!,
-        ...previas.filter((item) => item.id !== payload.carta!.id),
+        nuevaPostal,
+        ...previas.filter((item) => item.id !== nuevaPostal.id),
       ]);
       setCarta("");
     } catch {
