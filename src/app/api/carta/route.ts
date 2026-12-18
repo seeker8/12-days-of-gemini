@@ -1,7 +1,8 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { NextResponse } from "next/server";
+import { FieldValue, getFirestoreClient, LETTERS_COLLECTION } from "@/lib/firestore";
 import {
-  guardarCarta,
+  generarRespuesta,
   obtenerCartasRecientes,
   validarCartaInput,
   type CartaInput,
@@ -10,12 +11,14 @@ import {
 } from "@/lib/santa";
 
 const SANTA_MODEL = "gemini-3.8-flash";
-const GCP_PROJECT = process.env.GOOGLE_CLOUD_PROJECT ?? "gdp-event-qol7te";
+const GCP_PROJECT = process.env.GOOGLE_CLOUD_PROJECT || undefined;
 const GCP_LOCATION = "global";
 const SANTA_SYS_PROMPT = `
   Eres Santa Claus (Papá Noel) respondiendo cartas navideñas desde el Polo Norte. Responde en el idioma de la carta.
   Escribe una respuesta cálida, mágica, entrañable y personalizada que mencione por su nombre al remitente,
   su ciudad y responda específicamente a los deseos o mensajes de su carta, con detalles del taller de los elfos y Rodolfo el reno.
+
+  Incluye tambien una calificacion de 1 a 10 en base a que tanto regleja el espiritu navideño en la carta.
 
   No respondas nada ajeno a deseos navideños, no digas que eres un modelo de IA ni nada parecido.
 `;
@@ -66,8 +69,13 @@ async function generarRespuestaConSanta({
             type: Type.STRING,
             description: "Firma afectuosa de Santa Claus.",
           },
+          nivel_espiritu_navideno: {
+            type: Type.INTEGER,
+            description:
+              "Calificación entera del 1 al 10 del espíritu navideño reflejado en la carta del remitente.",
+          },
         },
-        required: ["saludo", "cuerpo", "despedida", "firma"],
+        required: ["saludo", "cuerpo", "despedida", "firma", "nivel_espiritu_navideno"],
       },
     },
   });
@@ -78,12 +86,20 @@ async function generarRespuestaConSanta({
   }
 
   const parsed = JSON.parse(text) as Partial<
-    Pick<RespuestaSanta, "saludo" | "cuerpo" | "despedida" | "firma">
+    Pick<
+      RespuestaSanta,
+      "saludo" | "cuerpo" | "despedida" | "firma" | "nivel_espiritu_navideno"
+    >
   >;
 
   if (!parsed.saludo || !parsed.cuerpo || !parsed.despedida || !parsed.firma) {
     throw new Error("La respuesta generada no tiene el formato esperado.");
   }
+
+  const rawNivel = Number(parsed.nivel_espiritu_navideno);
+  const nivel_espiritu_navideno = Number.isFinite(rawNivel)
+    ? Math.min(10, Math.max(1, Math.round(rawNivel)))
+    : 8;
 
   const fecha = new Intl.DateTimeFormat("es-MX", {
     day: "numeric",
@@ -98,6 +114,7 @@ async function generarRespuestaConSanta({
     firma: parsed.firma,
     sello: "POLO NORTE · CORREO AÉREO DEL TRINEO",
     fecha,
+    nivel_espiritu_navideno,
   };
 }
 
@@ -125,35 +142,46 @@ export async function POST(request: Request) {
 
   const { nombre, ciudad, carta } = validacion.data;
 
+  let respuesta: RespuestaSanta;
   try {
-    const respuesta = await generarRespuestaConSanta({ nombre, ciudad, carta });
+    respuesta = await generarRespuestaConSanta({ nombre, ciudad, carta });
+  } catch (err) {
+    console.warn(
+      "No se pudo generar la respuesta de Santa con Vertex AI; usando respuesta genérica de respaldo:",
+      err,
+    );
+    respuesta = await generarRespuesta({ nombre, ciudad, carta });
+  }
 
-    const nuevaCarta: CartaRecord = {
-      id: crypto.randomUUID(),
+  let savedId: string | undefined;
+  try {
+    const db = getFirestoreClient();
+    const docRef = await db.collection(LETTERS_COLLECTION).add({
       nombre,
       ciudad,
       carta,
       respuesta,
-      creadaEn: new Date().toISOString(),
-    };
-
-    guardarCarta(nuevaCarta);
-
-    return NextResponse.json(
-      {
-        respuesta,
-        carta: nuevaCarta,
-      },
-      { status: 201 },
-    );
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    savedId = docRef.id;
   } catch (err) {
-    console.error("Error al generar respuesta de Santa con Vertex AI:", err);
-    return NextResponse.json(
-      {
-        error:
-          "Santa Claus está muy ocupado en el taller en este momento. Intenta enviar tu carta de nuevo en unos segundos.",
-      },
-      { status: 500 },
-    );
+    console.error("Error al guardar la carta en Firestore:", err);
   }
+
+  const nuevaCarta: CartaRecord = {
+    id: savedId ?? crypto.randomUUID(),
+    nombre,
+    ciudad,
+    carta,
+    respuesta,
+    creadaEn: new Date().toISOString(),
+  };
+
+  return NextResponse.json(
+    {
+      respuesta,
+      carta: nuevaCarta,
+    },
+    { status: 201 },
+  );
 }

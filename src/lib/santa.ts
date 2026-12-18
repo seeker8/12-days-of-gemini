@@ -14,6 +14,7 @@ export interface RespuestaSanta {
   firma: string;
   sello: string;
   fecha: string;
+  nivel_espiritu_navideno: number;
 }
 
 export interface CartaRecord {
@@ -25,6 +26,15 @@ export interface CartaRecord {
   creadaEn: string;
 }
 
+export interface CartaReciente {
+  id: string;
+  nombre: string;
+  ciudad: string;
+  respuesta: RespuestaSanta;
+  createdAt: string | null;
+  carta?: string;
+}
+
 type PlantillaBuilder = (input: CartaInput) => Omit<RespuestaSanta, "sello" | "fecha">;
 
 const PLANTILLAS_SANTA: PlantillaBuilder[] = [
@@ -33,30 +43,35 @@ const PLANTILLAS_SANTA: PlantillaBuilder[] = [
     cuerpo: `Muchas gracias por enviarme tu carta desde ${ciudad}. Esta mañana, mientras nevaba suavemente sobre el taller, los elfos la colocaron junto a mi taza de chocolate caliente y la leí con una gran sonrisa. Ya anoté tus deseos en mi libro dorado y le pedí a Rodolfo que vaya preparando su nariz brillante para iluminar el camino del trineo rumbo a ${ciudad}.`,
     despedida: "Sigue llenando tus días de alegría, amabilidad y espíritu navideño.",
     firma: "Con todo mi cariño, Santa Claus",
+    nivel_espiritu_navideno: 9,
   }),
   ({ nombre, ciudad }) => ({
     saludo: `¡Feliz Navidad desde el Polo Norte, ${nombre}!`,
     cuerpo: `Agradezco de corazón las palabras tan bonitas que me escribiste desde ${ciudad}. Los elfos carpinteros y empaquetadores hicieron una pausa en el taller para escuchar tu carta y aplaudieron con entusiasmo. Nuestro trineo ya está casi listo y Rodolfo practica sus mejores vuelos para que la magia de la Navidad llegue puntual a tu hogar en ${ciudad}.`,
     despedida: "No dejes de creer en la magia de estas fechas tan especiales.",
     firma: "Tu amigo del Polo Norte, Santa",
+    nivel_espiritu_navideno: 10,
   }),
   ({ nombre, ciudad }) => ({
     saludo: `¡Ho, ho, ho! Hola, ${nombre}:`,
     cuerpo: `Tu carta llegó volando hasta mi escritorio aquí en el Polo Norte, ¡y qué alegría me dio saber de ti en ${ciudad}! Muchas gracias por tomarte el tiempo de escribirme. Los elfos ya están revisando cada detalle en el taller mientras los renos, con Rodolfo al frente, alistan el trineo para cruzar el cielo estrellado hasta ${ciudad}.`,
     despedida: "Te envío un abrazo enorme lleno de galletas de jengibre y buenos deseos.",
     firma: "Siempre tuyo, Papá Noel",
+    nivel_espiritu_navideno: 9,
   }),
   ({ nombre, ciudad }) => ({
     saludo: `Querido/a ${nombre} de ${ciudad}:`,
     cuerpo: `¡Qué emoción recibir tu carta en el buzón mágico del Polo Norte! Gracias por compartir tus pensamientos e ilusiones conmigo. En cuanto la leí, llamé a mis elfos de confianza para guardar tu mensaje en un lugar especial, y Rodolfo relinchó feliz al saber que pronto sobrevolaremos ${ciudad} en el trineo navideño.`,
     despedida: "Recuerda compartir una sonrisa con quienes te rodean; ese es el mejor regalo.",
     firma: "Con afecto invernal, Santa Claus",
+    nivel_espiritu_navideno: 8,
   }),
   ({ nombre, ciudad }) => ({
     saludo: `¡Saludos nevados hasta ${ciudad}, ${nombre}!`,
     cuerpo: `Muchas gracias por tu hermosa carta; llegó justo a tiempo mientras revisaba los mapas de ruta junto a la chimenea. Los elfos ya envolvieron un poco de polvo de estrellas para tu visita y Rodolfo está más que listo para guiar el trineo hasta los tejados de ${ciudad} en Nochebuena.`,
     despedida: "Que la paz, la música y la calidez navideña iluminen tu hogar.",
     firma: "Con mucho cariño, Santa",
+    nivel_espiritu_navideno: 9,
   }),
 ];
 

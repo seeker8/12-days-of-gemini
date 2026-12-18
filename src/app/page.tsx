@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { MedidorEspirituNavideno } from "@/components/MedidorEspirituNavideno";
 import { SeparadorLucesNavidad } from "@/components/SeparadorLucesNavidad";
 import { SUGERENCIAS_RAPIDAS } from "@/lib/constants";
-import { MAX_CARTA_LENGTH, type CartaRecord, type RespuestaSanta } from "@/lib/santa";
+import {
+  MAX_CARTA_LENGTH,
+  type CartaReciente,
+  type CartaRecord,
+  type RespuestaSanta,
+} from "@/lib/santa";
 
 type TabKey = "postal" | "recientes";
 
@@ -17,17 +23,17 @@ export default function HomePage() {
   const [cargandoRecientes, setCargandoRecientes] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [postalActual, setPostalActual] = useState<CartaRecord | null>(null);
-  const [cartasRecientes, setCartasRecientes] = useState<CartaRecord[]>([]);
+  const [postalActual, setPostalActual] = useState<CartaReciente | null>(null);
+  const [cartasRecientes, setCartasRecientes] = useState<CartaReciente[]>([]);
 
   useEffect(() => {
     let activo = true;
 
     async function cargarInicial() {
       try {
-        const res = await fetch("/api/carta", { cache: "no-store" });
+        const res = await fetch("/api/cartas", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { cartas?: CartaRecord[] };
+        const data = (await res.json()) as { cartas?: CartaReciente[] };
         if (activo && Array.isArray(data.cartas)) {
           setCartasRecientes(data.cartas);
         }
@@ -108,20 +114,28 @@ export default function HomePage() {
         return;
       }
 
-      const nuevaPostal: CartaRecord = payload.carta ?? {
-        id: crypto.randomUUID(),
-        nombre: nombreLimpio,
-        ciudad: ciudadLimpia,
-        carta: cartaLimpia,
-        respuesta: payload.respuesta!,
-        creadaEn: new Date().toISOString(),
-      };
+      const nuevaPostal: CartaReciente = payload.carta
+        ? {
+            id: payload.carta.id,
+            nombre: payload.carta.nombre,
+            ciudad: payload.carta.ciudad,
+            respuesta: payload.carta.respuesta,
+            createdAt: payload.carta.creadaEn,
+            carta: payload.carta.carta,
+          }
+        : {
+            id: crypto.randomUUID(),
+            nombre: nombreLimpio,
+            ciudad: ciudadLimpia,
+            respuesta: payload.respuesta!,
+            createdAt: new Date().toISOString(),
+            carta: cartaLimpia,
+          };
 
       setPostalActual(nuevaPostal);
-      setCartasRecientes((previas) => [
-        nuevaPostal,
-        ...previas.filter((item) => item.id !== nuevaPostal.id),
-      ]);
+      setCartasRecientes((previas) =>
+        [nuevaPostal, ...previas.filter((item) => item.id !== nuevaPostal.id)].slice(0, 20),
+      );
       setCarta("");
     } catch {
       setError("No pudimos conectar con el Polo Norte. Intenta de nuevo en unos segundos.");
@@ -130,7 +144,7 @@ export default function HomePage() {
     }
   }
 
-  function seleccionarCartaReciente(item: CartaRecord) {
+  function seleccionarCartaReciente(item: CartaReciente) {
     setPostalActual(item);
     setTabActiva("postal");
   }
@@ -464,7 +478,7 @@ export default function HomePage() {
                     </p>
                   </div>
                 ) : (
-                  <ul className="space-y-3">
+                  <ul className="max-h-[32rem] space-y-3 overflow-y-auto pr-2">
                     {cartasRecientes.map((item) => (
                       <li
                         key={item.id}
@@ -503,12 +517,14 @@ export default function HomePage() {
                                 </span>
                               </span>
                             </p>
-                            <p className="text-xs text-[#7c695b]">
-                              {new Date(item.creadaEn).toLocaleString("es-MX", {
-                                dateStyle: "medium",
-                                timeStyle: "short",
-                              })}
-                            </p>
+                            {item.createdAt && (
+                              <p className="text-xs text-[#7c695b]">
+                                {new Date(item.createdAt).toLocaleString("es-MX", {
+                                  dateStyle: "medium",
+                                  timeStyle: "short",
+                                })}
+                              </p>
+                            )}
                           </div>
                           <button
                             type="button"
@@ -519,8 +535,15 @@ export default function HomePage() {
                           </button>
                         </div>
                         <p className="mt-2.5 text-sm text-[#3a2d26] line-clamp-2">
-                          “{item.carta}”
+                          “{item.carta ?? item.respuesta.saludo}”
                         </p>
+                        {typeof item.respuesta?.nivel_espiritu_navideno === "number" && (
+                          <div className="mt-3 flex justify-end">
+                            <MedidorEspirituNavideno
+                              nivel={item.respuesta.nivel_espiritu_navideno}
+                            />
+                          </div>
+                        )}
                       </li>
                     ))}
                   </ul>
