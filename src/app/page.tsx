@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import { MedidorEspirituNavideno } from "@/components/MedidorEspirituNavideno";
 import { SeparadorLucesNavidad } from "@/components/SeparadorLucesNavidad";
@@ -116,21 +117,21 @@ export default function HomePage() {
 
       const nuevaPostal: CartaReciente = payload.carta
         ? {
-            id: payload.carta.id,
-            nombre: payload.carta.nombre,
-            ciudad: payload.carta.ciudad,
-            respuesta: payload.carta.respuesta,
-            createdAt: payload.carta.creadaEn,
-            carta: payload.carta.carta,
-          }
+          id: payload.carta.id,
+          nombre: payload.carta.nombre,
+          ciudad: payload.carta.ciudad,
+          respuesta: payload.carta.respuesta,
+          createdAt: payload.carta.creadaEn,
+          carta: payload.carta.carta,
+        }
         : {
-            id: crypto.randomUUID(),
-            nombre: nombreLimpio,
-            ciudad: ciudadLimpia,
-            respuesta: payload.respuesta!,
-            createdAt: new Date().toISOString(),
-            carta: cartaLimpia,
-          };
+          id: crypto.randomUUID(),
+          nombre: nombreLimpio,
+          ciudad: ciudadLimpia,
+          respuesta: payload.respuesta!,
+          createdAt: new Date().toISOString(),
+          carta: cartaLimpia,
+        };
 
       setPostalActual(nuevaPostal);
       setCartasRecientes((previas) =>
@@ -159,13 +160,19 @@ export default function HomePage() {
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#9e1f28] text-white text-xl shadow-sm ring-2 ring-[#d4a351]/50"
+              className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#163a2b] shadow-sm ring-2 ring-[#d4a351]/60"
             >
-              ✉️
+              <Image
+                src="/images/sobre-navideno.svg"
+                alt=""
+                width={36}
+                height={36}
+                className="h-9 w-9"
+              />
             </span>
             <div>
               <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#163a2b]">
-                Tu Correspondencia directa con Santa
+                Buzón de Santa
               </h1>
               <p className="text-sm text-[#5c4b40]">
                 Servicio Postal Mágico del Polo Norte
@@ -277,7 +284,7 @@ export default function HomePage() {
               {/* Chips de sugerencias rápidas */}
               <div>
                 <p className="text-xs font-semibold text-[#5c4b40] mb-2">
-                  Sugerencias rápidas (haz clic para agregar):
+                  Sugerencias para iniciar tu carta:
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {SUGERENCIAS_RAPIDAS.map((sugerencia, idx) => (
@@ -380,9 +387,15 @@ export default function HomePage() {
                   >
                     <div
                       aria-hidden="true"
-                      className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#9e1f28]/10 text-3xl animate-bounce"
+                      className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[#163a2b]/10 ring-2 ring-[#d4a351]/40 animate-bounce"
                     >
-                      🛷
+                      <Image
+                        src="/images/elfo-cartas.svg"
+                        alt=""
+                        width={64}
+                        height={64}
+                        className="h-16 w-16"
+                      />
                     </div>
                     <p className="font-serif text-xl font-bold text-[#163a2b]">
                       Los elfos están entregando tu carta...

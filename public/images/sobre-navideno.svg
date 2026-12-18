@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <!-- Envelope body -->
+  <rect
+    x="6"
+    y="14"
+    width="24"
+    height="15"
+    rx="2.5"
+    fill="#fffaf2"
+    stroke="#d4a351"
+    stroke-width="1.4"
+  />
+  <!-- Envelope flap -->
+  <path
+    d="M7 15.2L18 23L29 15.2"
+    stroke="#9e1f28"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Santa hat cone -->
+  <path
+    d="M11 14C12 8.5 17 5.5 23 7.5C24.5 8 25.5 9.5 26 11.5L19.5 14H11Z"
+    fill="#c92a2a"
+  />
+  <!-- Santa hat white fur trim -->
+  <rect
+    x="9.8"
+    y="12.5"
+    width="11.4"
+    height="3.2"
+    rx="1.6"
+    fill="#ffffff"
+  />
+  <!-- Santa hat pom-pom -->
+  <circle cx="26.5" cy="11.8" r="2.2" fill="#ffffff" />
+</svg>
