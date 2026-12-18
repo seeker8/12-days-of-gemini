@@ -542,8 +542,15 @@ export default function HomePage() {
                           <button
                             type="button"
                             onClick={() => seleccionarCartaReciente(item)}
-                            className="self-start sm:self-auto rounded-lg border border-[#163a2b]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#163a2b] transition hover:bg-[#163a2b] hover:text-white cursor-pointer"
+                            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-[#163a2b]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#163a2b] transition hover:bg-[#163a2b] hover:text-white cursor-pointer"
                           >
+                            <Image
+                              src="/images/santa-face.svg"
+                              alt=""
+                              width={16}
+                              height={16}
+                              className="h-4 w-4 shrink-0"
+                            />
                             Ver postal de Santa
                           </button>
                         </div>
